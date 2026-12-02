@@ -63,7 +63,7 @@ class CustomDataTypeGND extends CustomDataTypeWithCommonsAsPlugin
       extendedInfo_xhr.abort()
     # start new request
     
-    xurl = "https://jsontojsonp.gbv.de/?url=https://uri.gbv.de/terminology/entityfacts/#{gndID}?format=json"
+    xurl = "https://uri.gbv.de/terminology/entityfacts/#{gndID}?format=json"
     extendedInfo_xhr = new (CUI.XHR)(url: xurl)
     extendedInfo_xhr.start()
     .done((data, status, statusText) ->
