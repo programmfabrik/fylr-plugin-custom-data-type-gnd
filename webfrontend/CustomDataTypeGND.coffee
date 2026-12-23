@@ -46,8 +46,9 @@ class CustomDataTypeGND extends CustomDataTypeWithCommonsAsPlugin
     new CustomDataTypeGNDFacet(opts)
 
   #######################################################################
-  # if type is DifferentiatedPerson, PlaceOrGeographicName or CorporateBody, get short info about entry from entityfacts
+  # get short info from EntityFacts or lobid
   __getAdditionalTooltipInfo: (uri, tooltip, extendedInfo_xhr) ->
+    console.log "Fetching additional tooltip info for URI: " + uri
     that = @
     # extract gndID from uri
     gndID = uri
@@ -58,18 +59,64 @@ class CustomDataTypeGND extends CustomDataTypeWithCommonsAsPlugin
       gndID = gndIDTest
     gndID = gndID.pop()
     # download infos
-    if extendedInfo_xhr.xhr != undefined
-      # abort eventually running request
-      extendedInfo_xhr.abort()
-    # start new request
-    
-    xurl = "https://uri.gbv.de/terminology/entityfacts/#{gndID}?format=json"
-    extendedInfo_xhr = new (CUI.XHR)(url: xurl)
-    extendedInfo_xhr.start()
-    .done((data, status, statusText) ->
-        if !data.preferredName
-          tooltip.hide()
+    if extendedInfo_xhr.xhr
+      oldXhr = extendedInfo_xhr.xhr
+      extendedInfo_xhr.xhr = null
+      oldXhr.abort()
+    clearTimeout(extendedInfo_xhr.timeout)
+
+    showUnavailable = (message) ->
+      console.warn("GND tooltip: " + message)
+      tooltip.DOM.textContent = $$('custom.data.type.gnd.modal.form.popup.unavailable')
+      tooltip.autoSize()
+
+    unless /^[0-9]+(?:-[0-9Xx]|[Xx])?$/.test(gndID)
+      showUnavailable("invalid GND ID")
+      return
+
+    loadInfo = (lobid) ->
+      if lobid
+        xurl = "https://lobid.org/gnd/#{gndID}.json"
+      else
+        xurl = "https://uri.gbv.de/terminology/entityfacts/#{gndID}?format=json"
+
+      console.log "loading url: " + xurl 
+      xhr = new (CUI.XHR)(url: xurl)
+      extendedInfo_xhr.xhr = xhr
+      extendedInfo_xhr.timeout = setTimeout (->
+        if extendedInfo_xhr.xhr == xhr
+          extendedInfo_xhr.xhr = null
+          xhr.abort()
+          if lobid
+            showUnavailable("lobid request timed out")
+          else
+            loadInfo(true)
+      ), 8000
+
+      xhr.start()
+      .done((data, status, statusText) ->
+        return unless extendedInfo_xhr.xhr == xhr
+        clearTimeout(extendedInfo_xhr.timeout)
+        extendedInfo_xhr.xhr = null
+        if !data or typeof data.preferredName != 'string' or !data.preferredName.trim() or (lobid and data.gndIdentifier != gndID)
+          if lobid
+            showUnavailable("invalid lobid response")
+          else
+            loadInfo(true)
         else
+          if lobid
+            escape = (text) ->
+              text.replace /[&<>"']/g, (char) ->
+                {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[char]
+            strings = (values) ->
+              return [] unless Array.isArray(values)
+              (escape(value) for value in values when typeof value == 'string')
+            data =
+              preferredName: escape(data.preferredName)
+              variantName: strings(data.variantName)
+              definition: strings(data.definition)
+              biographicalOrHistoricalInformation: strings(data.biographicalOrHistoricalInformation).join('<br />')
+
           htmlContent = ''
           htmlContent += '<table class="gndToolTipTable">'
           htmlContent += '<tr><td colspan="2"><h4>' + $$('custom.data.type.gnd.modal.form.popup.jskospreview.head') + '</h4></td></tr>'
@@ -185,6 +232,8 @@ class CustomDataTypeGND extends CustomDataTypeWithCommonsAsPlugin
           biographicalOrHistoricalInformation = data.biographicalOrHistoricalInformation
           if biographicalOrHistoricalInformation
             htmlContent += "<tr><td>" + $$('custom.data.type.gnd.modal.form.popup.jskospreview.bio') + ":</td><td>" + biographicalOrHistoricalInformation + "</td></tr>"
+          if lobid and data.definition?.length
+            htmlContent += "<tr><td>" + $$('custom.data.type.gnd.modal.form.popup.jskospreview.definition') + ":</td><td>" + data.definition.join("<br />") + "</td></tr>"
           # Thema (CorporateBody)
           topic = data.topic
           topics = []
@@ -204,9 +253,17 @@ class CustomDataTypeGND extends CustomDataTypeWithCommonsAsPlugin
           htmlContent += "</table>"
           tooltip.DOM.innerHTML = htmlContent
           tooltip.autoSize()
-    )
-    .fail (data, status, statusText) ->
-        tooltip.hide()
+      )
+      .fail (data, status, statusText) ->
+        return unless extendedInfo_xhr.xhr == xhr
+        clearTimeout(extendedInfo_xhr.timeout)
+        extendedInfo_xhr.xhr = null
+        if lobid
+          showUnavailable("lobid request failed: #{status or statusText or 'network error'}")
+        else
+          loadInfo(true)
+
+    loadInfo(false)
 
     return
 
@@ -292,12 +349,8 @@ class CustomDataTypeGND extends CustomDataTypeWithCommonsAsPlugin
                   markdown: true
                   placement: "e"
                   content: (tooltip) ->
-                      # if type is ready for infopopup
-                      aktType = aktType.split(' / ')
-                      aktType = aktType[0]
-                      if aktType == "DifferentiatedPerson" or aktType == "CorporateBody" or aktType == "PlaceOrGeographicName" or aktType == "ConferenceOrEvent"
-                        that.__getAdditionalTooltipInfo(data[3][key], tooltip, extendedInfo_xhr)
-                        new CUI.Label(icon: "spinner", text: "lade Informationen")
+                      that.__getAdditionalTooltipInfo(data[3][key], tooltip, extendedInfo_xhr)
+                      new CUI.Label(icon: "spinner", text: $$('custom.data.type.gnd.modal.form.popup.loadingstring'))
               menu_items.push item
 
           # set new items to menu

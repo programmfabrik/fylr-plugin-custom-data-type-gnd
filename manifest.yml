@@ -10,14 +10,14 @@ plugin:
       Ergänzt fylr um einen Feldtyp (Custom Data Type), mit dem sich Datensätze mit Einträgen der [Gemeinsamen Normdatei (GND)](https://de.wikipedia.org/wiki/Gemeinsame_Normdatei) verknüpfen lassen. Redakteure suchen und wählen Personen, Körperschaften, Schlagwörter, Geografika, Werke und Ereignisse direkt im Maskenfeld.
 
       - Autocomplete-Vorschläge über den Suggest-Dienst des GBV
-      - Optionale Zusatzinformationen beim Überfahren via EntityFacts-API der Deutschen Nationalbibliothek
+      - Optionale Zusatzinformationen beim Überfahren via EntityFacts-API der Deutschen Nationalbibliothek oder lobid.org/gnd
       - Speicherung von GeoJSON-Koordinaten für Orte und Geografika
       - Nächtlicher Abgleich verknüpfter Einträge über lobid.org/gnd
     en-US: |
       Adds a custom data type for linking records to entities of the German [Integrated Authority File (GND)](https://en.wikipedia.org/wiki/Integrated_Authority_File). Editors search and pick persons, corporate bodies, subject headings, places, works, and events directly in a mask field.
 
       - Autocomplete suggestions from the GBV suggest service
-      - Optional extra details on hover via the Deutsche Nationalbibliothek EntityFacts API
+      - Optional extra details on hover via the Deutsche Nationalbibliothek EntityFacts API or lobid.org/gnd
       - Stores GeoJSON coordinates for places and geographic names
       - Nightly synchronization of linked entries via lobid.org/gnd
   server:

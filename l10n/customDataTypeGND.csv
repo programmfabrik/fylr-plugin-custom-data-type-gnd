@@ -137,6 +137,7 @@ custom.data.type.gnd.config.parameter.mask.editor_display.value.label,Editor-Ans
 custom.data.type.gnd.config.option.mask.editor_display.value.default,Standard,Default
 custom.data.type.gnd.config.option.mask.editor_display.value.condensed,1 Zeile,One-liner
 custom.data.type.gnd.modal.form.popup.loadingstring,Lade Informationen..,Loading informations..
+custom.data.type.gnd.modal.form.popup.unavailable,Informationen derzeit nicht verfügbar.,Information currently unavailable.
 custom.data.type.gnd.modal.form.popup.jskospreview.georef,Karte,Map
 custom.data.type.gnd.modal.form.popup.jskospreview.head,Informationen über den Eintrag,Informations about record
 custom.data.type.gnd.modal.form.popup.jskospreview.name,Name,Name
@@ -152,6 +153,7 @@ custom.data.type.gnd.modal.form.popup.jskospreview.placeOfBirth,Geburtsort,Place
 custom.data.type.gnd.modal.form.popup.jskospreview.placeOfDeath,Sterbeort,Place of death
 custom.data.type.gnd.modal.form.popup.jskospreview.profession,Beruf,Profession
 custom.data.type.gnd.modal.form.popup.jskospreview.bio,Biographie,Biographie
+custom.data.type.gnd.modal.form.popup.jskospreview.definition,Definition,Definition
 custom.data.type.gnd.modal.form.popup.jskospreview.topic,Themen,Topics
 custom.data.type.gnd.modal.form.popup.jskospreview.synonym,Synonyme,Synonyms
 server.config.parameter.system.update_gnd.replace_gnd_uri.label,Während des Updates GND-URIs ersetzen?,Replace GND-URIs in update?
